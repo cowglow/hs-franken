@@ -1,0 +1,31 @@
+/tmp
+/out-tsc
+
+/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+/.pnp
+.pnp.js
+
+.vscode/*
+
+# credentials and browser sessions
+.env
+.env.*
+!.env.example
+/.auth
+/.playwright-mcp
+
+# scraped content with personal data
+/data
+
+# build output
+/dist
+/site
+.DS_Store
+
+# local only
+/docs/report-*.md
+CLAUDE.local.md
+/.idea
