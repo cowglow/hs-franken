@@ -39,7 +39,7 @@ Die IT sollte Softwareversionen und Sicherheitseinstellungen überprüfen. Unser
 
 - **Keine Serientermine.** Ein monatliches Treffen muss zwölfmal im Jahr eingetragen werden.
 - **Keine Endzeit.** Sie muss in den Freitext geschrieben werden.
-- **Kein klarer Weg zum Löschen oder Absagen.** Bezirksverantwortliche berichten, dass ihnen keine funktionierende Löschfunktion zur Verfügung steht. Einen Status „abgesagt“ gibt es nicht.
+- **Kein klarer Weg zum Löschen oder Absagen.** Nach unserer Erfahrung steht keine funktionierende Löschfunktion zur Verfügung. Einen Status „abgesagt“ gibt es nicht.
 - **Kein Entwurf und keine Vorschau.** Ein Eintrag ist nach dem Speichern sofort öffentlich.
 - **Keine Links erlaubt** in den weiteren Informationen, was bei Online-Treffen unpraktisch ist.
 - **Missverständliche Hinweise im Formular.** Der Hinweis zum Feld „Bereich“ erklärt nicht, was bei einem Bezirkstermin auszuwählen ist.
@@ -108,7 +108,7 @@ Beispiel für eine klarere Struktur mit erfundenen Daten:
 ## Was wir beitragen können
 
 - Anforderungen aus Sicht der Bezirksleitung beschreiben und Änderungen testen.
-- Einen Prototyp der reduzierten Kalender-Feeds erstellen, der erst nach schriftlicher Freigabe veröffentlicht wird.
+- Den Prototyp der reduzierten Kalender-Feeds weiterentwickeln. Er ist mit erfundenen Terminen online; echte Termine folgen erst nach schriftlicher Freigabe.
 - Der Bezirk Brücke kann als Pilotgruppe dienen.
 
 ## Noch offene Fragen

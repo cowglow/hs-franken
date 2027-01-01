@@ -39,7 +39,7 @@ IT should review the software versions and security settings. Our detailed obser
 
 - **No repeating events.** A monthly meeting has to be entered 12 times a year.
 - **No end time.** It has to be typed into the free text.
-- **No clear way to delete or cancel.** District leaders report having no working delete function, and there is no "cancelled" status.
+- **No clear way to delete or cancel.** In our experience there is no working delete function, and there is no "cancelled" status.
 - **No draft or preview.** An entry is public once it is saved.
 - **No links allowed** in the additional information, which is inconvenient for online meetings.
 - **Confusing form guidance.** The hint for "Bereich" does not explain what to choose for a district event.
@@ -108,7 +108,7 @@ Example of a clearer structure, with invented data:
 ## Support we can offer
 
 - Describe requirements from a district leader's point of view, and test changes.
-- Build a prototype of the reduced calendar feeds, published only after written approval.
+- Develop the prototype of the reduced calendar feeds further. It is online with invented events; real events will follow only after written approval.
 - Bezirk Brücke can act as the pilot group.
 
 ## Questions that still need answers
