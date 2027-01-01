@@ -1,12 +1,4 @@
-export interface Category {
-  /** Value of the `af` filter on the source site. */
-  code: string
-  slug: string
-  name: string
-  level: 'hauptstelle' | 'bereich' | 'bezirk'
-}
-
-export const CATEGORIES: readonly Category[] = [
+export const CATEGORIES = [
   { code: 'h-0-', slug: 'hauptstelle-franken', name: 'Hauptstelle Franken', level: 'hauptstelle' },
   { code: 'r-1-', slug: 'bereich-mittelfranken', name: 'Bereich Mittelfranken', level: 'bereich' },
   { code: 'r-2-', slug: 'bereich-regnitz', name: 'Bereich Regnitz', level: 'bereich' },

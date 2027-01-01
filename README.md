@@ -21,7 +21,20 @@ Ideen, Fragen und Fehler gerne als Issue, Änderungen als Pull Request. Programm
 
 ## Datenschutz
 
-Veröffentlicht werden nur Datum, Uhrzeit, eine allgemeine Art der Aktivität und die zuständige Gruppe. Alle Texte dafür stammen aus festen Listen in diesem Projekt (`src/reduce.ts`).
+Veröffentlicht werden nur Datum, Uhrzeit, eine allgemeine Art der Aktivität und die zuständige Gruppe. Alle Texte dafür stammen aus festen Listen in diesem Projekt (`scripts/reduce.js`).
+
+## Dateien
+
+| Was | Datei |
+|---|---|
+| Projektseite | `public/index.html` |
+| Kalender-Abos | `public/kalender.html` |
+| Impressum und Datenschutz | `public/impressum.html`, `public/datenschutz.html` |
+| Gestaltung | `public/style.css` |
+| Terminliste und Filter (optional, per JavaScript) | `public/kalender.js` |
+| Erzeugung der Kalenderdateien | `scripts/` |
+
+Die Seiten sind einfaches HTML und lassen sich direkt bearbeiten. `{{IMPRINT_NAME}}` und ähnliche Platzhalter bitte stehen lassen: Sie werden erst beim Veröffentlichen ersetzt.
 
 ## Entwicklung
 
@@ -29,8 +42,8 @@ Benötigt Node.js 26.
 
 ```sh
 npm install
-npm test        # bauen und testen
-npm run site    # Seite mit Demo-Terminen in site/ erzeugen
+npm start       # Demo-Termine erzeugen und Seite lokal anzeigen
+npm test        # Tests ausführen
 ```
 
-Eine GitHub Action testet, erzeugt und veröffentlicht die Seite zweimal täglich.
+Jede Änderung auf `main` wird automatisch veröffentlicht. Zusätzlich aktualisiert eine GitHub Action die Termine zweimal täglich.

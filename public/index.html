@@ -1,10 +1,22 @@
-import { escapeXml } from './feeds'
-import { DEMO_NOTICE, type Imprint, type Layout } from './page'
-import { SOURCE_URL } from './source'
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vom Webkalender zum offenen Datenformat | Kalenderprojekt HS Franken</title>
+<link rel="stylesheet" href="style.css">
 
-export function toProjectPage(demo: boolean, repoUrl: string, layout: Layout): string {
-  const doc = (path: string, text: string) => (repoUrl ? `<a href="${escapeXml(repoUrl)}/blob/main/${path}">${text}</a>` : text)
-  return layout('index.html', 'Vom Webkalender zum offenen Datenformat', `
+</head>
+<body>
+<nav aria-label="Hauptnavigation">
+  <a href="index.html" aria-current="page">Projekt</a>
+  <a href="kalender.html">Prototyp</a>
+  <a href="https://github.com/cowglow/hs-franken">Quellcode</a>
+</nav>
+<main>
+  <h1>Vom Webkalender zum offenen Datenformat</h1>
+
   <p class="subtitle">Eine Fallstudie zur Modernisierung des Veranstaltungskalenders der Hauptstelle Franken</p>
   <section class="abstract" aria-labelledby="zusammenfassung">
     <h2 id="zusammenfassung">Zusammenfassung</h2>
@@ -37,12 +49,12 @@ export function toProjectPage(demo: boolean, repoUrl: string, layout: Layout): s
         <tr><td>Gefundene Kalender-Feeds oder Schnittstellen</td><td>keine</td></tr>
       </tbody>
     </table></div>
-    <p>Das Auslesen ist möglich, hängt aber von der Seitenstruktur ab: Ändert sie sich, muss der Prototyp angepasst werden. Auch reduzierte Termine zeigen, wann welche Gruppe zusammenkommt. Für Ort und Details bleibt der <a href="${SOURCE_URL}">Originalkalender</a> nötig.</p>
-    <p>Alle Befunde und der Vorschlag zur Modernisierung stehen im ${doc('docs/findings-de.md', 'ausführlichen Bericht')} (${doc('docs/findings-en.md', 'englische Fassung')}).</p>
+    <p>Das Auslesen ist möglich, hängt aber von der Seitenstruktur ab: Ändert sie sich, muss der Prototyp angepasst werden. Auch reduzierte Termine zeigen, wann welche Gruppe zusammenkommt. Für Ort und Details bleibt der <a href="https://hs-franken.soka-gakkai.de">Originalkalender</a> nötig.</p>
+    <p>Alle Befunde und der Vorschlag zur Modernisierung stehen im <a href="https://github.com/cowglow/hs-franken/blob/main/docs/findings-de.md">ausführlichen Bericht</a> (<a href="https://github.com/cowglow/hs-franken/blob/main/docs/findings-en.md">englische Fassung</a>).</p>
   </section>
   <section aria-labelledby="prototyp">
     <h2 id="prototyp">4. Prototyp</h2>
-    ${demo ? DEMO_NOTICE : ''}
+    <p class="notice"><strong>Demo mit erfundenen Terminen.</strong> Echte Termine erscheinen erst nach Freigabe durch die Verantwortlichen des Kalenders.</p>
     <p>Neun Abos für Hauptstelle, Bereiche und Bezirke lassen sich im eigenen Kalender ausprobieren.</p>
     <p><a class="button" href="kalender.html">Prototyp öffnen</a></p>
   </section>
@@ -67,7 +79,7 @@ export function toProjectPage(demo: boolean, repoUrl: string, layout: Layout): s
   </section>
   <section aria-labelledby="mitmachen">
     <h2 id="mitmachen">7. Mitwirken und nachvollziehen</h2>
-    <p>Quellcode, Tests und Bericht sind öffentlich, damit sich die Ergebnisse prüfen lassen. ${repoUrl ? `Fragen, Kritik und Ideen sind <a href="${escapeXml(repoUrl)}/issues">als Issue willkommen</a>.` : ''} Bitte dort keine echten Kalendereinträge oder persönlichen Angaben veröffentlichen.</p>
+    <p>Quellcode, Tests und Bericht sind öffentlich, damit sich die Ergebnisse prüfen lassen. Fragen, Kritik und Ideen sind <a href="https://github.com/cowglow/hs-franken/issues">als Issue willkommen</a>. Bitte dort keine echten Kalendereinträge oder persönlichen Angaben veröffentlichen.</p>
     <p><strong>Zitiervorschlag:</strong> Kalenderprojekt HS Franken (2027): <cite>Vom Webkalender zum offenen Datenformat. Eine Fallstudie zur Modernisierung des Veranstaltungskalenders der Hauptstelle Franken.</cite> Arbeitsstand.</p>
   </section>
   <section aria-labelledby="quellen">
@@ -77,36 +89,11 @@ export function toProjectPage(demo: boolean, repoUrl: string, layout: Layout): s
       <li><a href="https://www.rssboard.org/rss-specification">RSS 2.0 Specification</a></li>
       <li><a href="https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-time-element">HTML Standard: das Element „time“</a></li>
     </ul>
-  </section>`)
-}
-
-const contact = (i: Imprint) =>
-  `<address>${[i.name, ...i.address.split(/\s*[;\n]\s*/)].map(escapeXml).join('<br>')}<br>E-Mail: <a href="mailto:${escapeXml(i.email)}">${escapeXml(i.email)}</a></address>`
-
-export const toImprintPage = (i: Imprint, layout: Layout): string => layout('impressum.html', 'Impressum', `
-  <section>
-    <h2>Angaben gemäß § 5 DDG</h2>
-    ${contact(i)}
-    <h2>Verantwortlich für den Inhalt</h2>
-    <p>${escapeXml(i.name)}, Anschrift wie oben</p>
-    <h2>Hinweis</h2>
-    <p>Dies ist ein privates, ehrenamtliches Projekt ohne kommerzielle Absicht und kein offizielles Angebot der SGI-D.</p>
-  </section>`)
-
-export const toPrivacyPage = (i: Imprint, demo: boolean, layout: Layout): string => layout('datenschutz.html', 'Datenschutz', `
-  <section>
-    <h2>Verantwortlich</h2>
-    ${contact(i)}
-    <h2>Besuch der Seite und Abruf der Abos</h2>
-    <p>Die Seite liegt bei GitHub Pages, einem Dienst von GitHub. Beim Aufruf wird technisch bedingt die IP-Adresse übertragen. GitHub speichert sie nach eigenen Angaben zu Sicherheitszwecken. Dabei können Daten in die USA übermittelt werden. Das Projekt selbst hat keinen Zugriff auf diese Protokolle.</p>
-    <p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Das berechtigte Interesse liegt in der sicheren und zuverlässigen Bereitstellung der Seite. Mehr dazu in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
-    <p>Wer ein Abo nutzt, lässt das eigene Kalenderprogramm oder dessen Anbieter die Datei regelmäßig abrufen. Dafür gelten die Bestimmungen des jeweiligen Anbieters.</p>
-    <h2>Keine Cookies, keine Auswertung</h2>
-    <p>Das Projekt setzt keine Cookies, wertet kein Nutzungsverhalten aus und bindet keine Inhalte anderer Anbieter ein.</p>
-    <h2>Inhalte des Kalenders</h2>
-    <p>${demo ? 'Derzeit werden ausschließlich erfundene Termine gezeigt.' : 'Aus dem Originalkalender werden nur Datum, Uhrzeit, Art der Aktivität und Gruppe veröffentlicht. Namen, Orte, Kontaktdaten und Freitexte werden nicht übernommen und nicht gespeichert.'}</p>
-    <h2>Kontakt und Mitarbeit</h2>
-    <p>Bei einer E-Mail werden die Angaben nur zur Bearbeitung der Anfrage verwendet und gelöscht, sobald sie dafür nicht mehr nötig sind. Beiträge auf GitHub sind öffentlich. Dort gelten die Bestimmungen von GitHub.</p>
-    <h2>Rechte</h2>
-    <p>Betroffene haben nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen. Außerdem ist eine Beschwerde bei einer Datenschutzaufsichtsbehörde möglich, in Bayern beim <a href="https://www.lda.bayern.de/">Bayerischen Landesamt für Datenschutzaufsicht</a>.</p>
-  </section>`)
+  </section>
+</main>
+<footer>
+  <p>Private, ehrenamtliche Initiative. Kein offizielles Angebot der SGI-D.</p>
+  <p data-imprint-links><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></p>
+</footer>
+</body>
+</html>

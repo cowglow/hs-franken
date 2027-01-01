@@ -21,8 +21,7 @@ yarn-error.log*
 /data
 
 # build output
-/dist
-/site
+/public/feeds
 .DS_Store
 
 # local only

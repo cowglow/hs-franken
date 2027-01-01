@@ -2,19 +2,15 @@
   "name": "hs-franken",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
-    "test": "npm run build && node --test dist/",
-    "site": "npm run build && node dist/index.js",
-    "site:live": "npm run build && FEED_MODE=live node dist/index.js"
+    "test": "node --test scripts/",
+    "feeds": "node scripts/build-feeds.js",
+    "feeds:live": "FEED_MODE=live node scripts/build-feeds.js",
+    "start": "npm run feeds && npx -y serve public"
   },
   "dependencies": {
     "node-html-parser": "^9.1.0"
   },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "typescript": "^6.0.3"
-  },
-  "private": true
+  "private": true,
+  "type": "module"
 }

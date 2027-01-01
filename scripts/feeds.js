@@ -1,17 +1,15 @@
-import type { Category } from './categories'
-import type { PublicEvent } from './reduce'
-import { SOURCE_URL } from './source'
+import { SOURCE_URL } from './source.js'
 
 /** The source has no end times, so calendar entries get this assumed length. */
 export const DEFAULT_MINUTES = 90
 
-export const escapeXml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
-const escapeIcs = (s: string) => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n')
+export const escapeXml = (s) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const escapeIcs = (s) => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n')
 
 /** RFC 5545: lines hold at most 75 octets; continuation lines start with a space. */
-export function foldLine(line: string): string {
-  const out: string[] = []
+export function foldLine(line) {
+  const out = []
   let current = ''
   for (const char of line) {
     if (Buffer.byteLength(current + char) > 75) {
@@ -41,9 +39,9 @@ RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
 END:STANDARD
 END:VTIMEZONE`.split('\n')
 
-const label = (demo: boolean) => (demo ? '[Demo] ' : '')
+const label = (demo) => (demo ? '[Demo] ' : '')
 
-export function toIcs(category: Category, events: PublicEvent[], now: Date, demo: boolean): string {
+export function toIcs(category, events, now, demo) {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '')
   const lines = [
     'BEGIN:VCALENDAR',
@@ -73,16 +71,18 @@ export function toIcs(category: Category, events: PublicEvent[], now: Date, demo
   return lines.map(foldLine).join('\r\n') + '\r\n'
 }
 
-export const formatDate = (date: string) =>
+export const formatDate = (date) =>
   new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
-export function toRss(category: Category, events: PublicEvent[], siteUrl: string, now: Date, demo: boolean): string {
-  const items = events.map((e) => `    <item>
+export function toRss(category, events, siteUrl, now, demo) {
+  const items = events.map(
+    (e) => `    <item>
       <title>${escapeXml(`${label(demo)}${formatDate(e.date)}, ${e.time} Uhr: ${e.type} (${e.scope})`)}</title>
       <link>${SOURCE_URL}</link>
       <guid isPermaLink="false">${e.uid}</guid>
       <category>${escapeXml(e.scope)}</category>
-    </item>`)
+    </item>`,
+  )
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>

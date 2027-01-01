@@ -36,22 +36,22 @@ Tooling around the legacy event calendar at https://hs-franken.soka-gakkai.de (w
 
 ## Architecture
 
-`src/index.ts` builds a static site into `site/`: `source.ts` (fetch all nine filter views) → `parse.ts` (`RawEvent`, personal data, memory only) → `reduce.ts` (`PublicEvent`, the privacy boundary) → `feeds.ts`, `page.ts` (layout, calendar page) and `project.ts` (research-style front page, legal pages).
+A plain HTML site with no build step for pages. The maintainer edits the HTML by hand, so keep it simple and readable; do not reintroduce templates, TypeScript or a framework.
 
-- Only `PublicEvent` may reach output. Its texts come from fixed lists in the repo; unknown titles become `Aktivität`. Never add raw fields to it or to log and error messages, since CI logs are public.
+- `public/`: hand-written pages, deployed as they are. They must work without JavaScript; `kalender.js` only adds the event list and filter from `feeds/events.json`.
+- `scripts/build-feeds.js` writes `public/feeds/` (gitignored): `source.js` (fetch all nine filter views) → `parse.js` (raw events, personal data, memory only) → `reduce.js` (the privacy boundary) → `feeds.js` (ICS and RSS).
+- Only the output of `reduceEvents` may be published. Its texts come from fixed lists; unknown titles become `Aktivität`. Never add raw fields to it or to log and error messages, since CI logs are public.
 - An event's scope is derived from which filter views list it (`scopeOf`).
 - Parsing errors must fail the run, so that the last good site stays online.
-- `FEED_MODE` defaults to `demo` (invented events). `live` reads the real calendar. In CI it is a repository variable, to be set only after the calendar's owner has approved.
-- The Impressum and privacy pages are generated only if `IMPRINT_NAME`, `IMPRINT_ADDRESS` and `IMPRINT_EMAIL` are all set (repository variables in CI).
-- Figures on the front page are a dated snapshot (1 January 2027). Do not update them without repeating the count.
-- `.github/workflows/pages.yml` tests, builds and deploys to GitHub Pages twice a day.
+- `FEED_MODE` defaults to `demo` (invented events). In CI it is a repository variable, to be set to `live` only after the calendar's owner has approved. Going live also means updating the demo texts in `index.html` and `datenschutz.html`.
+- `scripts/imprint.js` runs only in CI. It fills the `{{IMPRINT_*}}` placeholders from repository variables, or leaves out both legal pages if none are set. Never write contact details into the files.
+- Navigation and footer are repeated in all four pages; change them together.
+- Figures in `index.html` are a dated snapshot (1 January 2027). Do not update them without repeating the count.
+- `.github/workflows/pages.yml` tests and deploys on every push to `main` and twice a day.
 
 ## Commands
 
-- `npm test`: build and run all tests
-- `npm run build && node --test --test-name-pattern="UIDs" dist/`: run a single test
-- `npm run site`: generate `site/` with demo data
-- `npm run site:live`: generate `site/` from the real calendar, for local checks
-- `npx -y serve site -l 8080`: preview the site
-
-There is no linter.
+- `npm test`: run all tests
+- `node --test --test-name-pattern="UIDs" scripts/`: run a single test
+- `npm start`: generate demo feeds and serve the site locally
+- `npm run feeds:live`: generate feeds from the real calendar, for local checks only

@@ -1,12 +1,12 @@
-import { CATEGORIES } from './categories'
-import { parseList, type RawEvent } from './parse'
+import { CATEGORIES } from './categories.js'
+import { parseList } from './parse.js'
 
 export const SOURCE_URL = 'https://hs-franken.soka-gakkai.de'
 
 /** Reads every filter view. Accepts the terms page, so it may only run with the site owner's approval. */
-export async function fetchLists(): Promise<Map<string, RawEvent[]>> {
-  const cookies = new Map<string, string>()
-  const request = async (path: string, init: RequestInit = {}) => {
+export async function fetchLists() {
+  const cookies = new Map()
+  const request = async (path, init = {}) => {
     const res = await fetch(SOURCE_URL + path, {
       ...init,
       redirect: 'manual',
@@ -29,7 +29,7 @@ export async function fetchLists(): Promise<Map<string, RawEvent[]>> {
     body: new URLSearchParams({ csrfmiddlewaretoken: token, accept: 'yes' }),
   })
 
-  const lists = new Map<string, RawEvent[]>()
+  const lists = new Map()
   for (const { code, slug } of CATEGORIES) {
     const res = await request(`/list/?af=${code}&fm=0-&co=d-&save=y`)
     if (res.status !== 200) throw new Error(`List for ${slug} returned status ${res.status}`)
