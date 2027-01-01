@@ -6,7 +6,8 @@
     "test": "node --test scripts/",
     "feeds": "node scripts/build-feeds.js",
     "feeds:live": "FEED_MODE=live node scripts/build-feeds.js",
-    "start": "npm run feeds && npx -y serve public"
+    "start": "npm run feeds && npx -y serve public",
+    "imprint": "node --env-file=.env scripts/send-imprint.js"
   },
   "dependencies": {
     "node-html-parser": "^9.1.0"
