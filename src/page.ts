@@ -3,9 +3,53 @@ import { DEFAULT_MINUTES, escapeXml, formatDate } from './feeds'
 import type { PublicEvent } from './reduce'
 import { SOURCE_URL } from './source'
 
-export function toPage(events: PublicEvent[], siteUrl: string, now: Date, demo: boolean, repoUrl = ''): string {
-  const webcal = siteUrl.replace(/^https?:/, 'webcal:')
+export const DEMO_NOTICE = '<p class="notice"><strong>Demo mit erfundenen Terminen.</strong> Echte Termine erscheinen erst nach Freigabe durch die Verantwortlichen des Kalenders.</p>'
+
+/** Contact details required for the legal pages. Without them, those pages are not generated. */
+export interface Imprint {
+  name: string
+  address: string
+  email: string
+}
+
+export type Layout = (file: string, title: string, body: string, head?: string) => string
+
+export function createLayout(now: Date, hasImprint: boolean, repoUrl: string): Layout {
   const updated = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(now)
+  return (file, title, body, head = '') => {
+    const link = (href: string, text: string) => `<a href="${href}"${href === file ? ' aria-current="page"' : ''}>${text}</a>`
+    return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${title} | Kalenderprojekt HS Franken</title>
+<link rel="stylesheet" href="style.css">
+${head}
+</head>
+<body>
+<nav aria-label="Hauptnavigation">
+  ${link('index.html', 'Projekt')}
+  ${link('kalender.html', 'Prototyp')}
+  ${repoUrl ? `<a href="${escapeXml(repoUrl)}">Quellcode</a>` : ''}
+</nav>
+<main>
+  <h1>${title}</h1>
+${body}
+</main>
+<footer>
+  <p>Private, ehrenamtliche Initiative. Kein offizielles Angebot der SGI-D.</p>
+  <p>${hasImprint ? `${link('impressum.html', 'Impressum')} ${link('datenschutz.html', 'Datenschutz')} ` : ''}Stand: <time datetime="${now.toISOString()}">${updated}</time></p>
+</footer>
+</body>
+</html>
+`
+  }
+}
+
+export function toCalendarPage(events: PublicEvent[], siteUrl: string, demo: boolean, layout: Layout): string {
+  const webcal = siteUrl.replace(/^https?:/, 'webcal:')
   const feeds = CATEGORIES.map((c) => `
         <li>
           <h3>${c.name}</h3>
@@ -23,24 +67,9 @@ export function toPage(events: PublicEvent[], siteUrl: string, now: Date, demo: 
         </ul>
       </section>`).join('')
 
-  return `<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Kalender-Abos für die HS Franken (Prototyp)</title>
-<link rel="stylesheet" href="style.css">
-<script src="filter.js" defer></script>
-</head>
-<body>
-<header>
-  <p class="tag">Prototyp</p>
-  <h1>Kalender-Abos für die HS Franken</h1>
+  return layout('kalender.html', 'Kalender-Abos', `
   <p>Termine einmal abonnieren und Änderungen automatisch im eigenen Kalender sehen.</p>
-</header>
-<main>
-  ${demo ? '<p class="notice"><strong>Demo mit erfundenen Terminen.</strong> Echte Termine erscheinen erst nach Freigabe durch die Verantwortlichen des Kalenders.</p>' : ''}
+  ${demo ? DEMO_NOTICE : ''}
   <section aria-labelledby="abo">
     <h2 id="abo">Abonnieren</h2>
     <p>Jedes Abo enthält auch die übergeordneten Termine, zum Beispiel die der Hauptstelle.</p>
@@ -67,23 +96,7 @@ export function toPage(events: PublicEvent[], siteUrl: string, now: Date, demo: 
     <p>Veröffentlicht werden nur Datum, Uhrzeit, Art der Aktivität und die zuständige Gruppe. Namen, Orte, Adressen, Telefonnummern und Freitexte werden nicht übernommen. Ort und Details stehen im <a href="${SOURCE_URL}">Originalkalender</a>.</p>
     <p>Der Originalkalender kennt keine Endzeiten. Im Abo dauert deshalb jeder Termin ${DEFAULT_MINUTES} Minuten.</p>
   </section>
-  <section aria-labelledby="projekt">
-    <h2 id="projekt">Über das Projekt</h2>
-    <p>Dieser Prototyp zeigt, wie sich der bestehende Kalender mit digitalen Werkzeugen verbinden lässt. Er ist eine private Initiative und kein offizielles Angebot der SGI-D.</p>
-    <ol>
-      <li><strong>Bestandsaufnahme:</strong> abgeschlossen</li>
-      <li><strong>Prototyp für ICS und RSS:</strong> ${demo ? 'mit Demodaten zum Ausprobieren' : 'mit echten Terminen in Erprobung'}</li>
-      <li><strong>Automatische Aktualisierung:</strong> ${demo ? 'vorbereitet, wartet auf Freigabe' : 'aktiv'}</li>
-      <li><strong>Modernisierung des Originalkalenders:</strong> Vorschlag in Abstimmung</li>
-    </ol>
-    ${repoUrl ? `<h3>Mitmachen</h3>
-    <p>Alle sind eingeladen, sich zu beteiligen: <a href="${escapeXml(repoUrl)}/blob/main/docs/findings-de.md">Ergebnisse und Vorschlag lesen</a>, <a href="${escapeXml(repoUrl)}/issues">Ideen und Fragen einbringen</a> oder <a href="${escapeXml(repoUrl)}">am Code mitarbeiten</a>.</p>` : ''}
-  </section>
-</main>
-<footer><p>Stand: <time datetime="${now.toISOString()}">${updated}</time></p></footer>
-</body>
-</html>
-`
+`, '<script src="filter.js" defer></script>')
 }
 
 export const FILTER_JS = `const select = document.getElementById('filter')
@@ -109,8 +122,17 @@ h1 { line-height: 1.2; margin: 0; }
 h2 { margin-top: 3rem; }
 h3 { font-size: 1rem; margin: 0 0 .25rem; }
 a { color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+[aria-current] { color: var(--fg); font-weight: 600; text-decoration: none; }
+main > section > p, main > section > ol { max-width: 42rem; }
+.subtitle { font-size: 1.15rem; color: var(--muted); max-width: 42rem; }
+.abstract { border-left: 3px solid var(--accent); padding-left: 1.25rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; color: var(--muted); padding-bottom: .5rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--line); }
+footer { margin-top: 4rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.tag { color: var(--muted); font-weight: 600; margin: 0; }
 .notice { background: var(--note); padding: 1rem; border-radius: .5rem; }
 .feeds { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .feeds li { border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; }

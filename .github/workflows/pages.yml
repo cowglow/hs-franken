@@ -36,6 +36,10 @@ jobs:
           # Set the repository variable FEED_MODE to "live" only after the calendar's owner has approved it.
           FEED_MODE: ${{ vars.FEED_MODE || 'demo' }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Shown in the public imprint; separate address lines with a semicolon.
+          IMPRINT_NAME: ${{ vars.IMPRINT_NAME }}
+          IMPRINT_ADDRESS: ${{ vars.IMPRINT_ADDRESS }}
+          IMPRINT_EMAIL: ${{ vars.IMPRINT_EMAIL }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
       - uses: actions/upload-pages-artifact@v5
         with:

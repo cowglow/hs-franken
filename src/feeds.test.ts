@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { CATEGORIES } from './categories'
 import { demoLists } from './demo'
 import { foldLine, toIcs, toRss } from './feeds'
-import { toPage } from './page'
+import { createLayout, toCalendarPage } from './page'
 import { parseGermanDate, parseList } from './parse'
 import { reduceEvents } from './reduce'
 
@@ -35,7 +35,7 @@ test('fails instead of publishing when the structure changes', () => {
 test('no personal data reaches any output', () => {
   const events = reduceEvents(new Map([['h-0-', parseList(html)], ['r-1-', parseList(html)], ['z-1-', parseList(html)]]))
   const c = CATEGORIES[0]
-  const out = [toIcs(c, events, now, false), toRss(c, events, 'https://example.org', now, false), toPage(events, 'https://example.org', now, false)].join()
+  const out = [toIcs(c, events, now, false), toRss(c, events, 'https://example.org', now, false), toCalendarPage(events, 'https://example.org', false, createLayout(now, false, ''))].join()
   for (const secret of ['Mustermann', 'Erika', 'Max', 'Musterweg', '01234']) assert.ok(!out.includes(secret), secret)
   assert.deepEqual(events.map((e) => e.type), ['Gongyo', 'Aktivität', 'Studium'])
   assert.ok(events.every((e) => e.scope === 'Bezirk Brücke'))

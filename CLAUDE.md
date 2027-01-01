@@ -36,12 +36,14 @@ Tooling around the legacy event calendar at https://hs-franken.soka-gakkai.de (w
 
 ## Architecture
 
-`src/index.ts` builds a static site into `site/`: `source.ts` (fetch all nine filter views) → `parse.ts` (`RawEvent`, personal data, memory only) → `reduce.ts` (`PublicEvent`, the privacy boundary) → `feeds.ts` and `page.ts` (output).
+`src/index.ts` builds a static site into `site/`: `source.ts` (fetch all nine filter views) → `parse.ts` (`RawEvent`, personal data, memory only) → `reduce.ts` (`PublicEvent`, the privacy boundary) → `feeds.ts`, `page.ts` (layout, calendar page) and `project.ts` (research-style front page, legal pages).
 
 - Only `PublicEvent` may reach output. Its texts come from fixed lists in the repo; unknown titles become `Aktivität`. Never add raw fields to it or to log and error messages, since CI logs are public.
 - An event's scope is derived from which filter views list it (`scopeOf`).
 - Parsing errors must fail the run, so that the last good site stays online.
 - `FEED_MODE` defaults to `demo` (invented events). `live` reads the real calendar. In CI it is a repository variable, to be set only after the calendar's owner has approved.
+- The Impressum and privacy pages are generated only if `IMPRINT_NAME`, `IMPRINT_ADDRESS` and `IMPRINT_EMAIL` are all set (repository variables in CI).
+- Figures on the front page are a dated snapshot (1 January 2027). Do not update them without repeating the count.
 - `.github/workflows/pages.yml` tests, builds and deploys to GitHub Pages twice a day.
 
 ## Commands

@@ -3,9 +3,18 @@ import { join } from 'node:path'
 import { CATEGORIES } from './categories'
 import { demoLists } from './demo'
 import { toIcs, toRss } from './feeds'
-import { FILTER_JS, STYLE_CSS, toPage } from './page'
+import { createLayout, FILTER_JS, STYLE_CSS, toCalendarPage, type Imprint } from './page'
+import { toImprintPage, toPrivacyPage, toProjectPage } from './project'
 import { reduceEvents } from './reduce'
 import { fetchLists } from './source'
+
+/** All or nothing: an incomplete imprint must not be published. */
+function readImprint(): Imprint | undefined {
+  const { IMPRINT_NAME: name, IMPRINT_ADDRESS: address, IMPRINT_EMAIL: email } = process.env
+  if (name && address && email) return { name, address, email }
+  if (name || address || email) throw new Error('Set all of IMPRINT_NAME, IMPRINT_ADDRESS and IMPRINT_EMAIL, or none')
+  return undefined
+}
 
 async function main() {
   const demo = process.env.FEED_MODE !== 'live'
@@ -13,11 +22,20 @@ async function main() {
   const now = new Date()
   const events = reduceEvents(demo ? demoLists(now) : await fetchLists())
 
+  const repoUrl = process.env.REPO_URL ?? ''
+  const imprint = readImprint()
+  const layout = createLayout(now, !!imprint, repoUrl)
+
   const files = new Map<string, string>([
-    ['index.html', toPage(events, siteUrl, now, demo, process.env.REPO_URL)],
+    ['index.html', toProjectPage(demo, repoUrl, layout)],
+    ['kalender.html', toCalendarPage(events, siteUrl, demo, layout)],
     ['style.css', STYLE_CSS],
     ['filter.js', FILTER_JS],
   ])
+  if (imprint) {
+    files.set('impressum.html', toImprintPage(imprint, layout))
+    files.set('datenschutz.html', toPrivacyPage(imprint, demo, layout))
+  }
   for (const c of CATEGORIES) {
     const own = events.filter((e) => e.feeds.includes(c.slug))
     files.set(`feeds/${c.slug}.ics`, toIcs(c, own, now, demo))
